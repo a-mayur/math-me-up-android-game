@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Runs only when a version tag like v1.2.3 is pushed: tests, builds a signed APK and app bundle, publishes a GitHub Release.
+# Runs only when a version tag like v1.2.3 is pushed: tests, CodeQL scan, signed APK and app bundle, GitHub Release.
 name: Release
 on:
   push:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: write # create the GitHub Release
+  security-events: write # upload CodeQL results to the Security tab
 
 jobs:
   release:
@@ -46,6 +47,12 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
 
+      # CodeQL watches the Gradle build below; a failed analysis stops the release.
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: java-kotlin
+          build-mode: manual
+
       - name: Test, lint and build signed release APK and app bundle
         env:
           MATHMEUP_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
@@ -54,8 +61,14 @@ jobs:
           MATHMEUP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: >
           ./gradlew testDebugUnitTest lintDebug assembleRelease bundleRelease
+          --no-daemon --no-build-cache
           -PversionName=${{ steps.version.outputs.name }}
           -PversionCode=${{ steps.version.outputs.code }}
+
+      - name: CodeQL analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: /language:java-kotlin
 
       - name: No permissions in the APK
         run: scripts/check-no-permissions.sh app/build/outputs/apk/release/app-release.apk

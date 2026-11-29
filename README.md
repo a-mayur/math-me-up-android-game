@@ -8,6 +8,31 @@ addition or subtraction, see right or wrong, and the next puzzle appears after 2
 - **Private by design:** the app has no permissions at all, not even `INTERNET`,
   so Android blocks every network call. No ads, analytics or accounts.
 
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/featureGraphic.png" width="720" alt="Math Me Up: fill the gap, level up">
+</p>
+
+## Screenshots
+
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="200" alt="Fill the gap: a level 1 puzzle waiting for an answer">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="200" alt="Know right away: a right answer shown in green">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="200" alt="Level 2: a two-digit puzzle with a wrong answer shown in red">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="200" alt="Clear all 330: the Level 1 cleared screen with a trophy">
+</p>
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="200" alt="Cosy dark mode: a level 2 puzzle in the dark theme">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="200" alt="Switch levels anytime: the level picker sheet">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="200" alt="Just the game: no ads, no tracking, works offline, open source">
+</p>
+
+On tablets, the puzzle and keypad sit side by side:
+
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/tenInchScreenshots/1.png" width="420" alt="Tablet in landscape, light theme">
+  <img src="fastlane/metadata/android/en-US/images/tenInchScreenshots/2.png" width="420" alt="Tablet in landscape, dark theme">
+</p>
+
 ## Status
 
 Phases 0 to 4 of the build spec are done: project setup, puzzle engine, game logic, the
@@ -29,7 +54,8 @@ The unit tests include Robolectric screenshot tests; they write PNGs of the main
 
 ## Releases
 
-GitHub Actions runs only when you push a version tag. It runs the unit tests and lint, builds
+GitHub Actions runs only when you push a version tag. It runs the unit tests, lint and a CodeQL
+security scan (results in the repository's Security tab), builds
 a signed release APK and app bundle (AAB), checks the APK has no permissions, and publishes a
 GitHub Release with both files and their SHA-256 checksums. Upload the `.aab` to Google Play. Nothing runs on ordinary pushes or pull requests.
 
@@ -79,7 +105,7 @@ The bundled Fredoka font is licensed under the SIL Open Font License 1.1; see
 The Math Me Up name, logo, icon and store artwork are **not** covered by the GPL; see
 [branding/LICENSE](branding/LICENSE). If you distribute a fork, give it your own name and logo.
 
-Privacy policy: [PRIVACY.md](PRIVACY.md). Store listing text and images:
+Privacy policy: [PRIVACY.md](PRIVACY.md). Security issues: see [SECURITY.md](SECURITY.md). Store listing text and images:
 `fastlane/metadata/android/en-US/`; Play Console answers: [store/PLAY_CONSOLE.md](store/PLAY_CONSOLE.md).
 
 ## Contributing
