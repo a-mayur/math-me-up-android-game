@@ -7,12 +7,12 @@ plugins {
 
 android {
     namespace = "org.mathmeup.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "org.mathmeup.app"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         // The release workflow passes these from the git tag (v1.2.3 = name 1.2.3, code 10203).
         versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
         versionName = (findProperty("versionName") as String?) ?: "0.0.0-dev"

@@ -1,0 +1,28 @@
+Math Me Up is a bright, cartoony maths game for all ages. Every puzzle is a simple sum or subtraction with one number missing, like 9 − _ = 3. Tap the right digit to fill the gap!
+
+<b>How it plays</b>
+• Tap a number from 0 to 9 to fill the gap.
+• Green means right, red means wrong, and you see the right answer straight away.
+• The next puzzle appears by itself after 2 seconds. No buttons, no waiting.
+• Build your streak and try to beat your best.
+
+<b>Two levels</b>
+• Level 1: all 330 single-digit puzzles. Miss one and it comes back later in the round. Get every one right to clear the level.
+• Level 2: endless two-digit puzzles where one digit is hidden, like 11 + 1_ = 26. Unlocks when you clear level 1.
+• Switch levels anytime. Each level picks up exactly where you left off.
+
+<b>Made for everyone</b>
+• Big, colourful keys that are easy to tap.
+• Cosy dark mode that follows your phone's setting.
+• Works on phones, foldables and tablets, in portrait and landscape.
+• Screen reader support: every key and puzzle is read aloud.
+
+<b>Private by design</b>
+• No ads, ever.
+• No accounts, no tracking, no analytics.
+• Works fully offline. The app asks for no permissions at all, not even internet access, so nothing can leave your phone.
+• Your progress is saved only on your phone.
+
+<b>Free and open source</b>
+Math Me Up is free software under the GNU GPL v3.0. Read the code, report issues or help improve it:
+https://github.com/a-mayur/math-me-up-android-game

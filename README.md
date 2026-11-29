@@ -16,7 +16,7 @@ on tablets and in landscape) and saving progress on the phone.
 
 ## Build
 
-Requirements: JDK 17 or newer, Android SDK with platform 35.
+Requirements: JDK 17 or newer, Android SDK with platform 36.
 
 ```bash
 ./gradlew assembleDebug testDebugUnitTest lintDebug
@@ -30,8 +30,8 @@ The unit tests include Robolectric screenshot tests; they write PNGs of the main
 ## Releases
 
 GitHub Actions runs only when you push a version tag. It runs the unit tests and lint, builds
-a signed release APK, checks it has no permissions, and publishes a GitHub Release with the
-APK and its SHA-256 checksum. Nothing runs on ordinary pushes or pull requests.
+a signed release APK and app bundle (AAB), checks the APK has no permissions, and publishes a
+GitHub Release with both files and their SHA-256 checksums. Upload the `.aab` to Google Play. Nothing runs on ordinary pushes or pull requests.
 
 ```bash
 git tag v1.0.0
@@ -76,8 +76,11 @@ must publish its source under the same license.
 The bundled Fredoka font is licensed under the SIL Open Font License 1.1; see
 [fonts/OFL.txt](fonts/OFL.txt).
 
-The Math Me Up name and logo are **not** covered by the GPL. If you distribute a fork,
-please give it your own name and logo.
+The Math Me Up name, logo, icon and store artwork are **not** covered by the GPL; see
+[branding/LICENSE](branding/LICENSE). If you distribute a fork, give it your own name and logo.
+
+Privacy policy: [PRIVACY.md](PRIVACY.md). Store listing text and images:
+`fastlane/metadata/android/en-US/`; Play Console answers: [store/PLAY_CONSOLE.md](store/PLAY_CONSOLE.md).
 
 ## Contributing
 

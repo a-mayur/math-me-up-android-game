@@ -6,6 +6,7 @@ package org.mathmeup.app.ui
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,4 +65,26 @@ class GameScreenshotTest {
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun tabletLandscape() = shot("tablet_landscape", base, dark = false)
+
+    @Test fun levelOneRightLight() = shot("level1_right_light", base.copy(round = base.round, picked = base.round.current.answer, streak = 4), dark = false)
+
+    @Test
+    fun pickerLight() {
+        compose.setContent {
+            MathMeUpTheme(dark = false) {
+                GameContent(base, {}, {}, {}, {})
+                LevelPickerSheet(base, {}, {})
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage("build/outputs/roborazzi/picker_light.png")
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun tabletLandscapeDark() = shot(
+        "tablet_landscape_dark",
+        base.copy(level = Level.TWO, levelTwoUnlocked = true, picked = 5, streak = 9),
+        dark = true,
+    )
 }

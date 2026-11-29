@@ -1,0 +1,4 @@
+First release.
+• Level 1: all 330 single-digit puzzles, level 2: endless two-digit puzzles.
+• Streaks, light and dark theme, phone and tablet layouts.
+• Fully offline, no ads, no permissions.
