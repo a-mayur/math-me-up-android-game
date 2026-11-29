@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="app_name">Math Me Up</string>
+    <string name="level_one">Level 1 · single digit</string>
+    <string name="level_two">Level 2 · two digits</string>
+    <string name="choose_level_current">Choose level, current %1$s</string>
+    <string name="streak">Streak %1$d</string>
+    <string name="best_streak">Best streak %1$d</string>
+    <string name="solved_of">Solved %1$d of %2$d</string>
+    <string name="puzzle_n">Puzzle %1$d</string>
+    <string name="fill_the_gap">Fill the gap</string>
+    <string name="tap_a_number">Tap a number below</string>
+    <string name="nice_one">Nice one!</string>
+    <string name="oops_it_was">Oops, it was %1$d</string>
+    <string name="said_correct">Correct</string>
+    <string name="said_wrong">Wrong, it was %1$d</string>
+    <string name="key_number">Number %1$d</string>
+    <string name="spoken_plus">plus</string>
+    <string name="spoken_minus">minus</string>
+    <string name="spoken_equals">equals</string>
+    <string name="spoken_blank">blank</string>
+    <string name="footer">Plays offline. Nothing leaves this phone.</string>
+    <string name="choose_a_level">Choose a level</string>
+    <string name="playing_now">Playing now</string>
+    <string name="pick_up">Pick up where you left off</string>
+    <string name="unlock_hint">Clear level 1 to unlock level 2</string>
+    <string name="level_two_locked">Level 2, locked. Clear level 1 to unlock level 2</string>
+    <string name="cleared_title">Level 1 cleared!</string>
+    <string name="cleared_body">Amazing work. Level 2 is now unlocked. Ready to start it?</string>
+    <string name="start_level_two">Start level 2</string>
+    <string name="not_now">Not now</string>
+</resources>
