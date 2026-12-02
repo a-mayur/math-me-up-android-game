@@ -35,9 +35,10 @@ On tablets, the puzzle and keypad sit side by side:
 
 ## Status
 
-Phases 0 to 4 of the build spec are done: project setup, puzzle engine, game logic, the
+All 7 phases of the build spec are done: project setup, puzzle engine, game logic, the
 screens (light and dark theme, level picker sheet, Level 1 cleared screen, two-column layout
-on tablets and in landscape) and saving progress on the phone.
+on tablets and in landscape), saving progress on the phone, layouts checked on every
+screen size, and the app icon, splash screen, About screen and short animations.
 
 ## Build
 
@@ -48,9 +49,10 @@ Requirements: JDK 17 or newer, Android SDK with platform 36.
 scripts/check-no-permissions.sh app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The unit tests include Robolectric screenshot tests; they write PNGs of the main screens
-(phone, small phone with large text, tablet landscape, light and dark) to
-`app/build/outputs/roborazzi/`.
+The unit tests include Robolectric screenshot tests; they write PNGs of the main screens to
+`app/build/outputs/roborazzi/`. `ScreenSizesTest` draws 16 screen sizes (320 × 568 dp phones
+to 10" tablets, foldables, landscape, system text at 130 % and 200 %) into
+`app/build/outputs/roborazzi/sizes/` and fails if any key or button is cut off.
 
 ## Releases
 
@@ -59,17 +61,28 @@ security scan (results in the repository's Security tab), builds
 a signed release APK and app bundle (AAB), checks the APK has no permissions, and publishes a
 GitHub Release with both files and their SHA-256 checksums. Upload the `.aab` to Google Play. Nothing runs on ordinary pushes or pull requests.
 
+1. Set the new version in `version.properties` (for example `versionName=1.2.3` and
+   `versionCode=10203`; the build fails if they do not match) and add
+   `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` with the release notes.
+2. Commit and push.
+3. Tag and push the tag; it must be `v` + `versionName`, or the workflow stops:
+
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.2.3
 ```
 
-Tags must look like `v1.2.3` (minor and patch 0 to 99). The tag sets `versionName` (`1.2.3`)
-and `versionCode` (`major × 10000 + minor × 100 + patch`, so `10203`).
+```bash
+git push origin v1.2.3
+```
 
-One-time setup: create a release key and add it as repository secrets
-(Settings > Secrets and variables > Actions): `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
-`KEY_ALIAS`, `KEY_PASSWORD`. The workflow stops with an error if any is missing.
+`versionCode` is `major × 10000 + minor × 100 + patch`. F-Droid reads the same file; see
+[store/FDROID.md](store/FDROID.md).
+
+One-time setup: create a release key, then in Settings > Environments create an environment
+named `release` with yourself as **required reviewer** and a deployment rule limited to tags
+`v*`. Add the key there as environment secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
+`KEY_ALIAS`, `KEY_PASSWORD`. Every tag push then waits for your approval in the Actions tab
+before anything is built or signed. The workflow stops with an error if a secret is missing.
 
 ```bash
 keytool -genkeypair -v -keystore math-me-up-release.jks -alias mathmeup -keyalg RSA -keysize 4096 -validity 10000

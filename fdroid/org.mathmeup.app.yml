@@ -1,0 +1,30 @@
+AntiFeatures:
+  NonFreeAssets:
+    en-US: The app name, logo and icon are all rights reserved (code is GPL-3.0-or-later).
+Categories:
+  - Educational Game
+  - Puzzle Game
+License: GPL-3.0-or-later
+AuthorName: a-mayur
+SourceCode: https://github.com/a-mayur/math-me-up-android-game
+IssueTracker: https://github.com/a-mayur/math-me-up-android-game/issues
+Changelog: https://github.com/a-mayur/math-me-up-android-game/releases
+
+AutoName: Math Me Up
+
+RepoType: git
+Repo: https://github.com/a-mayur/math-me-up-android-game.git
+
+Builds:
+  - versionName: 1.1.0
+    versionCode: 10100
+    commit: v1.1.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+UpdateCheckData: version.properties|versionCode=(\d+)|.|versionName=(.*)
+CurrentVersion: 1.1.0
+CurrentVersionCode: 10100

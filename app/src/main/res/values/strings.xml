@@ -30,4 +30,12 @@
     <string name="cleared_body">Amazing work. Level 2 is now unlocked. Ready to start it?</string>
     <string name="start_level_two">Start level 2</string>
     <string name="not_now">Not now</string>
+    <string name="about">About Math Me Up</string>
+    <string name="version">Version %1$s</string>
+    <string name="about_license">Free software under the GNU General Public License v3.0 or later. You may read, change and share the code.</string>
+    <string name="about_source">View the source code</string>
+    <string name="about_privacy">No ads, no tracking, no permissions. Your progress stays on this phone.</string>
+    <string name="about_font">Fredoka font by the Fredoka Project Authors, SIL Open Font License 1.1.</string>
+    <string name="about_brand">The Math Me Up name and logo © 2026 a-mayur, all rights reserved.</string>
+    <string name="source_url" translatable="false">https://github.com/a-mayur/math-me-up-android-game</string>
 </resources>

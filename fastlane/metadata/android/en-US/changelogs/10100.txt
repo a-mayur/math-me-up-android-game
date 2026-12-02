@@ -1,0 +1,3 @@
+• New app icon, splash screen and About screen with the license and source code link.
+• Layouts checked on small phones, foldables, tablets and landscape, with large text.
+• Puzzle cards slide in and the answer pops into the gap.

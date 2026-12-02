@@ -1,8 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+}
+
+// One source of truth for the version, read by this build, the release workflow and F-Droid.
+val versionProps = Properties().apply { rootProject.file("version.properties").inputStream().use { load(it) } }
+val appVersionName: String = requireNotNull(versionProps.getProperty("versionName")) { "version.properties: versionName missing" }
+val appVersionCode: Int = requireNotNull(versionProps.getProperty("versionCode")) { "version.properties: versionCode missing" }.toInt()
+run {
+    val m = requireNotNull(Regex("""(\d+)\.(\d+)\.(\d+)""").matchEntire(appVersionName)) {
+        "version.properties: versionName '$appVersionName' must look like 1.2.3"
+    }
+    val (major, minor, patch) = m.destructured.toList().map { it.toInt() }
+    require(minor <= 99 && patch <= 99) { "version.properties: minor and patch must be 0-99" }
+    val expected = major * 10000 + minor * 100 + patch
+    require(appVersionCode == expected) { "version.properties: versionCode must be $expected for $appVersionName, not $appVersionCode" }
 }
 
 android {
@@ -13,9 +28,8 @@ android {
         applicationId = "org.mathmeup.app"
         minSdk = 26
         targetSdk = 36
-        // The release workflow passes these from the git tag (v1.2.3 = name 1.2.3, code 10203).
-        versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
-        versionName = (findProperty("versionName") as String?) ?: "0.0.0-dev"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
 
     // Release signing comes from environment variables set by the release workflow; the key is never in the repo.
@@ -57,6 +71,12 @@ android {
                 it.systemProperty("roborazzi.test.record", "true")
             }
         }
+    }
+    dependenciesInfo {
+        // The dependency report is encrypted for Google; F-Droid rejects APKs that carry it.
+        // The app bundle keeps it for Google Play.
+        includeInApk = false
+        includeInBundle = true
     }
     lint {
         warningsAsErrors = false

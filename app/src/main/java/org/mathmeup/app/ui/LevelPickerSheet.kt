@@ -41,7 +41,7 @@ import org.mathmeup.app.game.Level
 /** Bottom sheet; closes on a pick, a tap outside, a swipe down or the back button. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LevelPickerSheet(state: GameState, onPick: (Level) -> Unit, onDismiss: () -> Unit) {
+fun LevelPickerSheet(state: GameState, onPick: (Level) -> Unit, onDismiss: () -> Unit, onAbout: () -> Unit = {}) {
     val c = LocalMathColors.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -77,6 +77,18 @@ fun LevelPickerSheet(state: GameState, onPick: (Level) -> Unit, onDismiss: () ->
                 current = state.level == Level.TWO,
                 locked = locked,
                 onClick = { onPick(Level.TWO) },
+            )
+            Text(
+                stringResource(R.string.about),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = c.muted,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(role = Role.Button, onClick = onAbout)
+                    .padding(horizontal = 4.dp, vertical = 14.dp),
             )
         }
     }

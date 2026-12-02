@@ -3,6 +3,8 @@
 
 package org.mathmeup.app.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,18 +47,22 @@ private const val GAP_HEIGHT_EM = 1.4f
 private const val GROUP_SPACING_DP = 10f
 private const val DIGIT_SPACING_DP = 3f
 
+/** Leaves room for font side bearings the measurement misses, so digits never wrap. */
+private const val FIT_MARGIN = 0.94f
+
 @Composable
-fun EquationCard(state: GameState, modifier: Modifier = Modifier) {
+/** [dense]: short screens drop the "Fill the gap" label and tighten the padding. */
+fun EquationCard(state: GameState, modifier: Modifier = Modifier, dense: Boolean = false) {
     val c = LocalMathColors.current
     Column(
         modifier
             .fillMaxWidth()
             .cartoon(c.surface, c.line, radius = 28.dp, shadow = 6.dp)
-            .padding(start = 12.dp, end = 12.dp, top = 28.dp, bottom = 22.dp),
+            .padding(start = 12.dp, end = 12.dp, top = if (dense) 16.dp else 28.dp, bottom = if (dense) 10.dp else 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        verticalArrangement = Arrangement.spacedBy(if (dense) 8.dp else 18.dp),
     ) {
-        Text(stringResource(R.string.fill_the_gap), color = c.muted, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        if (!dense) Text(stringResource(R.string.fill_the_gap), color = c.muted, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Equation(state)
         Feedback(state)
     }
@@ -77,7 +86,7 @@ private fun Equation(state: GameState) {
                 } + DIGIT_SPACING_DP.dp.toPx() * (g.size - 1)
             }.toFloat() + GROUP_SPACING_DP.dp.toPx() * (groups.size - 1)
         }
-        val scale = with(density) { (maxWidth.toPx() / needed).coerceAtMost(1f) }
+        val scale = with(density) { (maxWidth.toPx() * FIT_MARGIN / needed).coerceAtMost(1f) }
         val fontSize = (EQUATION_SP * scale).sp
         val gapW = with(density) { (EQUATION_SP.sp.toPx() * GAP_WIDTH_EM * scale).toDp() }
         val gapH = with(density) { (EQUATION_SP.sp.toPx() * GAP_HEIGHT_EM * scale).toDp() }
@@ -86,7 +95,7 @@ private fun Equation(state: GameState) {
                 Row(horizontalArrangement = Arrangement.spacedBy((DIGIT_SPACING_DP * scale).dp), verticalAlignment = Alignment.CenterVertically) {
                     g.forEach { t ->
                         when (t) {
-                            is Token.Text -> Text(t.s, style = base.copy(fontSize = fontSize, color = c.text))
+                            is Token.Text -> Text(t.s, style = base.copy(fontSize = fontSize, color = c.text), softWrap = false, maxLines = 1)
                             Token.Gap -> GapBox(state, gapW, gapH, fontSize)
                         }
                     }
@@ -104,8 +113,19 @@ private fun GapBox(state: GameState, w: Dp, h: Dp, fontSize: TextUnit) {
         true -> Triple(Pastel.RightFill, Pastel.RightLine, Pastel.RightLine)
         false -> Triple(Pastel.WrongFill, Pastel.WrongLine, Pastel.WrongLine)
     }
+    // Pops when a digit lands in the gap (180 ms).
+    val pop = remember { Animatable(1f) }
+    LaunchedEffect(state.picked) {
+        if (state.picked != null) {
+            pop.snapTo(0.8f)
+            pop.animateTo(1f, tween(180))
+        }
+    }
     Box(
-        Modifier.size(w, h).cartoon(fill, line, radius = 14.dp, shadow = 0.dp, dashed = state.picked == null),
+        Modifier
+            .size(w, h)
+            .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
+            .cartoon(fill, line, radius = 14.dp, shadow = 0.dp, dashed = state.picked == null),
         contentAlignment = Alignment.Center,
     ) {
         Text(state.picked?.toString() ?: "", fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = fontSize, color = text)

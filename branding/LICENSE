@@ -4,3 +4,8 @@ The Math Me Up name, logo and app icon, and the store artwork in
 fastlane/metadata/android/*/images/, are NOT covered by the GNU GPL that applies to the
 source code. You may not use them for a modified version or any other app. If you
 distribute a fork, give it your own name, logo and store artwork.
+
+This also covers the launcher icon files in the app:
+app/src/main/res/drawable/ic_launcher_foreground.xml,
+app/src/main/res/drawable/ic_launcher_monochrome.xml,
+app/src/main/res/mipmap-anydpi/ic_launcher.xml and ic_launcher_round.xml.

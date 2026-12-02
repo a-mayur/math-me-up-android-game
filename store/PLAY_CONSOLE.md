@@ -47,6 +47,6 @@ illustration, not Google's official device art, and carry no Google or Pixel bra
 | Data safety | Collects data: **No**. Shares data: **No**. (No data is collected, so the encryption and deletion questions do not apply) |
 | Government, financial, health, news app | No |
 
-## Release notes for 1.0.0
+## Release notes
 
-`changelogs/10000.txt` (10000 is the versionCode of tag `v1.0.0`).
+`changelogs/<versionCode>.txt`, for example `changelogs/10100.txt` for 1.1.0.

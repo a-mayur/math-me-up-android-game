@@ -3,6 +3,13 @@
 
 package org.mathmeup.app.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -55,13 +62,23 @@ import org.mathmeup.app.game.GameState
 import org.mathmeup.app.game.GameViewModel
 import org.mathmeup.app.game.Level
 
-/** Below this width: one column. At or above (tablets, foldables, landscape): card left, keypad right. */
+/** Landscape at or above this width (tablets, open foldables, phones on their side): card left, keypad right. */
 private val TWO_PANE_MIN_WIDTH = 600.dp
+
+/** In one column (phones, portrait tablets) the content stays this wide at most, centred. */
+private val ONE_COLUMN_MAX_WIDTH = 560.dp
+
+/** Below this height (small phones), one column uses tighter spacing and a smaller header. */
+private val DENSE_MAX_HEIGHT = 700.dp
+
+/** In one column the keypad gets at most this share of the screen height. */
+private const val KEYPAD_HEIGHT_SHARE = 0.45f
 
 @Composable
 fun GameScreen(vm: GameViewModel = viewModel(factory = GameViewModel.Factory)) {
     val loaded by vm.state.collectAsStateWithLifecycle()
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
+    var aboutOpen by rememberSaveable { mutableStateOf(false) }
     // Saved progress loads in a few milliseconds; show only the background until then.
     val state = loaded ?: return Box(Modifier.fillMaxSize().background(LocalMathColors.current.bg))
 
@@ -75,8 +92,13 @@ fun GameScreen(vm: GameViewModel = viewModel(factory = GameViewModel.Factory)) {
                 pickerOpen = false
             },
             onDismiss = { pickerOpen = false },
+            onAbout = {
+                pickerOpen = false
+                aboutOpen = true
+            },
         )
     }
+    if (aboutOpen) AboutSheet(onDismiss = { aboutOpen = false })
 }
 
 /** The whole screen for a given state; no ViewModel, so screenshot tests can draw any state. */
@@ -101,7 +123,7 @@ fun GameContent(
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp),
     ) {
-        val twoPane = maxWidth >= TWO_PANE_MIN_WIDTH
+        val twoPane = maxWidth >= TWO_PANE_MIN_WIDTH && maxWidth > maxHeight
         if (twoPane) {
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                 Column(
@@ -110,34 +132,43 @@ fun GameContent(
                 ) {
                     Header(state, onOpenPicker)
                     if (state.showLevelCleared) {
-                        LevelClearedCard(onLevelUp, onNotNow)
+                        LevelClearedCard(onLevelUp, onNotNow, wide = true)
                     } else {
-                        EquationCard(state)
+                        SlidingEquationCard(state)
                     }
                     Footer()
                 }
                 if (!state.showLevelCleared) {
-                    Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Keypad(state.keysLocked, onDigit, Modifier.widthIn(max = 420.dp))
+                    BoxWithConstraints(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Keypad(state.keysLocked, onDigit, Modifier.widthIn(max = 420.dp), maxKeyHeight = keyHeightFor(maxHeight))
                     }
                 }
             }
         } else {
             // Scrolls only when the content is taller than the screen (small phone, big system font).
+            val dense = maxHeight < DENSE_MAX_HEIGHT
+            val space = if (dense) 10.dp else 18.dp
+            val keyGap = if (dense) DENSE_KEY_GAP else 14.dp
+            val keypadMaxKey = keyHeightFor(maxHeight * KEYPAD_HEIGHT_SHARE, keyGap)
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .widthIn(max = ONE_COLUMN_MAX_WIDTH)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                    Header(state, onOpenPicker)
+                Column(verticalArrangement = Arrangement.spacedBy(space)) {
+                    Header(state, onOpenPicker, dense)
                     if (state.showLevelCleared) {
-                        LevelClearedCard(onLevelUp, onNotNow, Modifier.padding(top = 24.dp))
+                        LevelClearedCard(onLevelUp, onNotNow, Modifier.padding(top = if (dense) 0.dp else 24.dp), dense = dense)
                     } else {
-                        EquationCard(state)
+                        SlidingEquationCard(state, dense = dense)
                     }
                 }
-                Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                    if (!state.showLevelCleared) Keypad(state.keysLocked, onDigit)
+                Column(Modifier.padding(top = space), verticalArrangement = Arrangement.spacedBy(space)) {
+                    if (!state.showLevelCleared) Keypad(state.keysLocked, onDigit, maxKeyHeight = keypadMaxKey, gap = keyGap)
                     Footer()
                 }
             }
@@ -146,7 +177,9 @@ fun GameContent(
 }
 
 @Composable
-private fun ColumnScope.Header(state: GameState, onLevelClick: () -> Unit) {
+private fun ColumnScope.Header(state: GameState, onLevelClick: () -> Unit, dense: Boolean = false) {
+    val labelSize = if (dense) 14.sp else 16.sp
+    val padH = if (dense) 12.dp else 16.dp
     val c = LocalMathColors.current
     val levelLabel = stringResource(if (state.level == Level.ONE) R.string.level_one else R.string.level_two)
     val chooseLabel = stringResource(R.string.choose_level_current, levelLabel)
@@ -164,29 +197,34 @@ private fun ColumnScope.Header(state: GameState, onLevelClick: () -> Unit) {
                 .clip(RoundedCornerShape(100.dp))
                 .clickable(role = Role.Button, onClick = onLevelClick)
                 .semantics { contentDescription = chooseLabel }
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = padH, vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(levelLabel, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(levelLabel, fontSize = labelSize, fontWeight = FontWeight.SemiBold)
         }
         Row(
             Modifier
                 .cartoon(Pastel.Pink, c.line, radius = 100.dp)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = if (dense) 10.dp else 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Image(painterResource(R.drawable.ic_star), contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(stringResource(R.string.streak, state.streak), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Pastel.Ink)
+            Text(stringResource(R.string.streak, state.streak), fontSize = labelSize, fontWeight = FontWeight.Bold, color = Pastel.Ink)
         }
     }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+    // Wraps "Best streak" onto its own line when large text leaves no room beside "Puzzle 123".
+    FlowRow(
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         val progress = if (state.level == Level.ONE) {
             stringResource(R.string.solved_of, state.round.solvedCount, LevelOnePool.SIZE)
         } else {
             stringResource(R.string.puzzle_n, state.levelTwoCount)
         }
-        Text(progress, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        Text(progress, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(end = 16.dp))
         Text(stringResource(R.string.best_streak, state.bestStreak), fontSize = 15.sp, fontWeight = FontWeight.Medium)
     }
 }
@@ -201,4 +239,18 @@ private fun Footer() {
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+/** Slides the card in when a new puzzle arrives (250 ms, well inside the 2 s pause). */
+@Composable
+private fun SlidingEquationCard(state: GameState, dense: Boolean = false) {
+    AnimatedContent(
+        targetState = state,
+        contentKey = { it.level to it.current },
+        transitionSpec = {
+            (slideInHorizontally(tween(250)) { it / 4 } + fadeIn(tween(250))) togetherWith
+                (slideOutHorizontally(tween(200)) { -it / 4 } + fadeOut(tween(200)))
+        },
+        label = "puzzle",
+    ) { shown -> EquationCard(shown, dense = dense) }
 }

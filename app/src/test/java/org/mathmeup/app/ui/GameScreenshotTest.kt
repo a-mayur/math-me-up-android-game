@@ -3,7 +3,12 @@
 
 package org.mathmeup.app.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -87,4 +92,58 @@ class GameScreenshotTest {
         base.copy(level = Level.TWO, levelTwoUnlocked = true, picked = 5, streak = 9),
         dark = true,
     )
+
+    @Test
+    fun aboutLight() {
+        compose.setContent {
+            MathMeUpTheme(dark = false) {
+                GameContent(base, {}, {}, {}, {})
+                AboutSheet {}
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage("build/outputs/roborazzi/about_light.png")
+    }
+
+    /** The launcher icon as phones crop it: full square, circle, and the themed (one-colour) version. */
+    @Test
+    fun launcherIcon() {
+        compose.setContent {
+            androidx.compose.foundation.layout.Row(
+                androidx.compose.ui.Modifier.background(androidx.compose.ui.graphics.Color.White),
+            ) {
+                listOf(
+                    androidx.compose.foundation.shape.RoundedCornerShape(0.dp),
+                    androidx.compose.foundation.shape.CircleShape,
+                ).forEach { shape ->
+                    androidx.compose.foundation.layout.Box(
+                        androidx.compose.ui.Modifier
+                            .padding(8.dp)
+                            .size(108.dp)
+                            .clip(shape)
+                            .background(Pastel.Butter),
+                    ) {
+                        androidx.compose.foundation.Image(
+                            androidx.compose.ui.res.painterResource(org.mathmeup.app.R.drawable.ic_launcher_foreground),
+                            null,
+                        )
+                    }
+                }
+                androidx.compose.foundation.layout.Box(
+                    androidx.compose.ui.Modifier
+                        .padding(8.dp)
+                        .size(108.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(androidx.compose.ui.graphics.Color(0xFFDCE6F5)),
+                ) {
+                    androidx.compose.foundation.Image(
+                        androidx.compose.ui.res.painterResource(org.mathmeup.app.R.drawable.ic_launcher_monochrome),
+                        null,
+                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(androidx.compose.ui.graphics.Color(0xFF1F3A5F)),
+                    )
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/launcher_icon.png")
+    }
 }
